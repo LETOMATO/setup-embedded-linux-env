@@ -318,6 +318,19 @@ install_ros() {
 	local d=$WITH_ROS
 	[[ $d != auto ]] || d=$(ros_for_os)
 	case "$d:$OS_CODENAME" in noetic:focal | foxy:focal | humble:jammy | jazzy:noble) ;; *) die "ROS $d is incompatible with Ubuntu $OS_CODENAME; use focal with noetic or foxy, jammy with humble, or noble with jazzy" ;; esac
+	local existing="" entry
+	if [[ -d /opt/ros ]]; then
+		for entry in /opt/ros/*; do
+			[[ -d $entry ]] || continue
+			[[ -z $existing ]] || die "Multiple ROS installations found under /opt/ros; review them manually before installing"
+			existing=${entry##*/}
+		done
+	fi
+	if [[ -n $existing ]]; then
+		[[ $existing == "$d" ]] || die "ROS $existing is already installed under /opt/ros, but ROS $d was requested; choose the existing distro or review/remove it manually"
+		ok "ROS $d already exists under /opt/ros; skipping ROS installation"
+		return
+	fi
 	warn 'The ROS repository requires network access; this script adds a separate ros2.list source file'
 	run 'Configure ROS repository' bash -c 'set -e; install -d -m 0755 /etc/apt/keyrings; curl -fsSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /etc/apt/keyrings/ros-archive-keyring.gpg; echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu '"$OS_CODENAME"' main" > /etc/apt/sources.list.d/ros2.list; apt-get update'
 	if [[ $d == noetic ]]; then apt_install ros-noetic-desktop-full python3-rosdep; else apt_install "ros-$d-desktop" python3-rosdep python3-colcon-common-extensions; fi
