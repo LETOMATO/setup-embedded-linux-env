@@ -1,6 +1,6 @@
-# setup-embedded-linux-env
+# Embedded Linux Development Environment Setup Manual
 
-脚本当前支持 Ubuntu 20.04、22.04、24.04；Ubuntu 26.04 尚未纳入适配列表。请在目标 Ubuntu 主机上执行，不能在 macOS 终端直接运行。
+本文对应 `setup-embedded-linux-env.sh` v2.1.0。脚本当前支持 Ubuntu 20.04、22.04、24.04；Ubuntu 26.04 尚未纳入适配列表。请在目标 Ubuntu 主机上执行，不能在 macOS 终端直接运行。
 
 ## 1. 功能概览
 
@@ -14,7 +14,7 @@
 - apt 软件源备份、阶段完成标记、状态查看与 apt 配置恢复。
 - 默认检查国外站点；检查失败时探测若干中国 Ubuntu 镜像，并临时替换 Ubuntu apt 源。退出时恢复原 apt 配置。
 
-脚本不会自动检测或管理现有 `/opt/ros` 安装。默认 ROS 选项为 `no`，因此默认运行不会安装 ROS。
+安装 ROS 前，脚本会检查 `/opt/ros`：若存在唯一且与请求一致的发行版，则跳过 ROS 安装；若发行版不匹配或检测到多个目录，则停止并提示人工检查。默认 ROS 选项为 `no`，因此默认运行不会安装 ROS。
 
 ## 2. 前置条件
 
@@ -161,13 +161,13 @@ sudo ./setup-embedded-linux-env.sh --restore
 
 ## 10. ROS 与现有安装
 
-默认不安装 ROS。若指定 `--with-ros`，脚本会添加 ROS 仓库并安装所选桌面包；它不会检测 `/opt/ros` 是否已有 ROS，也不会因为已有安装而自动跳过。运行前可查看：
+默认不安装 ROS。指定 `--with-ros auto` 或发行版后，脚本先检查 `/opt/ros`：如果唯一已安装发行版与请求一致，会跳过 ROS 安装；如果不一致或检测到多个 ROS 目录，会报错停止，避免自动混装。检查方式：
 
 ```bash
 ls -la /opt/ros
 ```
 
-若已有发行版，请确认与系统版本相符，避免误装多个发行版。脚本当前组合为 Focal 对应 Noetic/Foxy、Jammy 对应 Humble、Noble 对应 Jazzy。
+脚本当前组合为 Focal 对应 Noetic/Foxy、Jammy 对应 Humble、Noble 对应 Jazzy。该检查基于 `/opt/ros/<distro>` 目录；通过其他位置或容器安装的 ROS 不会被识别。
 
 ## 11. 当前限制
 
